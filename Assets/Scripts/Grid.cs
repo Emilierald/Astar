@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class Grid : MonoBehaviour
 {
-    //public Transform player;
     public LayerMask unwalkableMask;
     public Vector2 gridWorldSize;
     public float nodeRadius;
@@ -54,7 +54,6 @@ public class Grid : MonoBehaviour
                 }
             }
         }
-
         return neighbours;
     }
     
@@ -71,26 +70,72 @@ public class Grid : MonoBehaviour
         return grid[x, y];
     }
 
-    public List<Node> path;
-    private void OnDrawGizmos()
-    {
-        Gizmos.DrawWireCube(transform.position, new Vector3(gridWorldSize.x, 1, gridWorldSize.y));
+    public GameObject cube;
+    public GameObject gridContainer;
+    private List<GameObject> cubes = new();
 
-        if (grid != null) {
-            //Node playerNode = NodeFromWorldPoint(player.position);
-            foreach (Node n in grid) { 
-                Gizmos.color = (n.walkable ? Color.white : Color.black);
-                /*
-                if(playerNode == n)
-                {
-                    Gizmos.color = Color.cyan;
-                }*/
-                if (path != null)               
-                    if(path.Contains(n))
-                        Gizmos.color = Color.blue;
-                
-                Gizmos.DrawCube(n.worldPosition, Vector3.one * (nodeDiameter - 0.1f));
-            }
+    public GameObject text;
+    public GameObject textContainer;
+    private List<GameObject> texts = new();
+
+    public void DrawGrid()
+    {
+        foreach (Node n in grid)
+        {
+            GameObject c;
+            c = Instantiate(cube, n.worldPosition, transform.rotation, gridContainer.transform);
+            cubes.Add(c);
+
+            c.GetComponent<Renderer>().material.color = (n.walkable ? Color.white : Color.black);
+
+            if (pathOpen != null)
+                if (pathOpen.Contains(n))
+                    c.GetComponent<Renderer>().material.color = Color.red;
+
+            if (pathClosed != null)
+                if (pathClosed.Contains(n))
+                    c.GetComponent<Renderer>().material.color = Color.yellow;
+
+            if (path != null)
+                if (path.Contains(n))
+                    c.GetComponent<Renderer>().material.color = Color.blue;
+
+            GameObject t;
+            t = Instantiate(text, n.worldPosition + Vector3.up / 2, text.transform.rotation, textContainer.transform);
+            texts.Add(t);
         }
     }
+
+    public void UpdateGrid()
+    {
+        int i = 0;
+        foreach (Node n in grid)
+        {
+            cubes[i].GetComponent<Renderer>().material.color = (n.walkable ? Color.white : Color.black);
+
+            if (pathOpen != null)
+            {
+                if (pathOpen.Contains(n))
+                    cubes[i].GetComponent<Renderer>().material.color = Color.magenta;
+            }
+            if (pathClosed != null)
+            {
+                if (pathClosed.Contains(n))
+                    cubes[i].GetComponent<Renderer>().material.color = Color.yellow;
+            }
+            if (path != null)
+            {
+                if (path.Contains(n))
+                    cubes[i].GetComponent<Renderer>().material.color = Color.blue;
+            }
+
+            texts[i].GetComponent<TextMeshProUGUI>().text = "<size=60%>G: " + n.gCost + " H: " + n.hCost + "\n <size=100%>F: " + n.fCost;
+
+            i++;
+        }
+    }
+
+    public List<Node> path;
+    public List<Node> pathOpen;
+    public HashSet<Node> pathClosed;
 }

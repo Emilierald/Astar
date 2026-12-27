@@ -13,18 +13,28 @@ public class PathFinding : MonoBehaviour
         grid = GetComponent<Grid>();
     }
 
-    private void Update()
+    private void Start()
     {
-        StartCoroutine(FindPath(seeker.position, target.position));
+        FindPath(seeker.position, target.position);
+        grid.DrawGrid();
     }
 
-    private IEnumerator FindPath(Vector3 startPos, Vector3 targetPos)
+    private void Update()
+    {
+        FindPath(seeker.position, target.position);
+        grid.UpdateGrid();
+    }
+
+    private void FindPath(Vector3 startPos, Vector3 targetPos)
     {
         Node startNode = grid.NodeFromWorldPoint(startPos);
         Node targetNode = grid.NodeFromWorldPoint(targetPos);
 
         List<Node> openSet = new();
         HashSet<Node> closedSet = new();
+
+        grid.pathOpen = openSet;
+        grid.pathClosed = closedSet;
 
         openSet.Add(startNode);
 
@@ -45,7 +55,7 @@ public class PathFinding : MonoBehaviour
             if (currentNode == targetNode)
             {
                 RetracePath(startNode, targetNode);
-                yield return null;
+                return;
             }
             
             foreach(Node neighbour in grid.GetNeighbours(currentNode) ) 
@@ -65,7 +75,7 @@ public class PathFinding : MonoBehaviour
                 }
             }
         }
-        yield return null;
+        return;
     }
 
     void RetracePath(Node startNode, Node endNode)
@@ -82,6 +92,7 @@ public class PathFinding : MonoBehaviour
         path.Reverse();
 
         grid.path = path;
+
     }
 
     int GetDistance(Node nodeA, Node nodeB)
